@@ -20,28 +20,34 @@ export function AuthProvider({ children }) {
         return () => setAuthFailureHandler(null);
     }, [clearSession]);
 
-    const initAuth = useCallback(async () => {
-        setLoading(true);
-        try {
-            const res = await authApi.refresh();
-            const token = res.data?.data?.accessToken;
-            const nextUser = res.data?.data?.user;
-            if (token && nextUser) {
-                setAccessToken(token);
-                setUser(nextUser);
-            } else {
-                clearSession();
-            }
-        } catch {
-            clearSession();
-        } finally {
-            setLoading(false);
-        }
-    }, [clearSession]);
-
     useEffect(() => {
+        let isMounted = true;
+        const initAuth = async () => {
+            try {
+                const res = await authApi.refresh();
+                const token = res.data?.data?.accessToken;
+                const nextUser = res.data?.data?.user;
+                if (!isMounted) return;
+                if (token && nextUser) {
+                    setAccessToken(token);
+                    setUser(nextUser);
+                } else {
+                    clearSession();
+                }
+            } catch {
+                if (!isMounted) return;
+                clearSession();
+            } finally {
+                if (isMounted) {
+                    setLoading(false);
+                }
+            }
+        };
         initAuth();
-    }, [initAuth]);
+        return () => {
+            isMounted = false;
+        };
+    }, [clearSession]);
 
     const signUp = useCallback(async (payload) => {
         const res = await authApi.signUp(payload);
