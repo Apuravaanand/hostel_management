@@ -11,6 +11,164 @@ const TEZU_SCHOOL_OPTIONS = [
     'School of Management Sciences',
 ];
 
+function EditProfileSection({ user, updateProfile }) {
+    const [profileForm, setProfileForm] = useState(() => ({
+        name: user?.name || '',
+        mobile: user?.mobile || '',
+        school: TEZU_SCHOOL_OPTIONS.includes(user?.school)
+            ? user.school
+            : TEZU_SCHOOL_OPTIONS[1],
+        department: user?.department || '',
+    }));
+    const [profileStatus, setProfileStatus] = useState('');
+    const [profileError, setProfileError] = useState('');
+    const [savingProfile, setSavingProfile] = useState(false);
+
+    const handleProfileSubmit = async (e) => {
+        e.preventDefault();
+        setProfileStatus('');
+        setProfileError('');
+        setSavingProfile(true);
+        try {
+            await updateProfile({
+                name: profileForm.name.trim(),
+                mobile: profileForm.mobile.trim(),
+                school: profileForm.school,
+                department: profileForm.department.trim(),
+            });
+            setProfileStatus('Profile updated successfully.');
+        } catch (err) {
+            setProfileError(
+                err.response?.data?.message || err.message || 'Failed to update profile'
+            );
+        } finally {
+            setSavingProfile(false);
+        }
+    };
+
+    return (
+        <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+            <h2 className="text-lg font-semibold text-slate-900">Edit Profile</h2>
+            <p className="mt-1 text-sm text-slate-500">
+                Update your contact number, school, and department details.
+            </p>
+
+            {profileStatus && (
+                <p className="mt-4 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800 ring-1 ring-emerald-200">
+                    {profileStatus}
+                </p>
+            )}
+            {profileError && (
+                <p
+                    role="alert"
+                    className="mt-4 rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200"
+                >
+                    {profileError}
+                </p>
+            )}
+
+            <form onSubmit={handleProfileSubmit} className="mt-4 space-y-4">
+                <div>
+                    <label
+                        htmlFor="profile-name"
+                        className="block text-sm font-medium text-slate-700"
+                    >
+                        Full Name
+                    </label>
+                    <input
+                        id="profile-name"
+                        type="text"
+                        required
+                        value={profileForm.name}
+                        onChange={(e) =>
+                            setProfileForm((prev) => ({ ...prev, name: e.target.value }))
+                        }
+                        className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                </div>
+
+                <div>
+                    <label
+                        htmlFor="profile-mobile"
+                        className="block text-sm font-medium text-slate-700"
+                    >
+                        Mobile Number
+                    </label>
+                    <input
+                        id="profile-mobile"
+                        type="tel"
+                        required
+                        value={profileForm.mobile}
+                        onChange={(e) =>
+                            setProfileForm((prev) => ({
+                                ...prev,
+                                mobile: e.target.value,
+                            }))
+                        }
+                        className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                </div>
+
+                <div>
+                    <label
+                        htmlFor="profile-school"
+                        className="block text-sm font-medium text-slate-700"
+                    >
+                        School
+                    </label>
+                    <select
+                        id="profile-school"
+                        value={profileForm.school}
+                        onChange={(e) =>
+                            setProfileForm((prev) => ({
+                                ...prev,
+                                school: e.target.value,
+                            }))
+                        }
+                        className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    >
+                        {TEZU_SCHOOL_OPTIONS.map((schoolName) => (
+                            <option key={schoolName} value={schoolName}>
+                                {schoolName}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div>
+                    <label
+                        htmlFor="profile-department"
+                        className="block text-sm font-medium text-slate-700"
+                    >
+                        Department
+                    </label>
+                    <input
+                        id="profile-department"
+                        type="text"
+                        required
+                        value={profileForm.department}
+                        onChange={(e) =>
+                            setProfileForm((prev) => ({
+                                ...prev,
+                                department: e.target.value,
+                            }))
+                        }
+                        className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                    />
+                </div>
+
+                <button
+                    type="submit"
+                    disabled={savingProfile}
+                    className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-60"
+                >
+                    {savingProfile ? 'Saving changes...' : 'Save Profile'}
+                </button>
+            </form>
+        </section>
+    );
+}
+
 function DashboardContent() {
     const {
         user,
@@ -31,17 +189,6 @@ function DashboardContent() {
     const [verifying, setVerifying] = useState(false);
     const [resending, setResending] = useState(false);
 
-    // Edit Profile state
-    const [profileForm, setProfileForm] = useState({
-        name: '',
-        mobile: '',
-        school: TEZU_SCHOOL_OPTIONS[1],
-        department: '',
-    });
-    const [profileStatus, setProfileStatus] = useState('');
-    const [profileError, setProfileError] = useState('');
-    const [savingProfile, setSavingProfile] = useState(false);
-
     // Change Password state
     const [passwordForm, setPasswordForm] = useState({
         currentPassword: '',
@@ -57,19 +204,6 @@ function DashboardContent() {
             router.replace('/login');
         }
     }, [loading, user, router]);
-
-    useEffect(() => {
-        if (user) {
-            setProfileForm({
-                name: user.name || '',
-                mobile: user.mobile || '',
-                school: TEZU_SCHOOL_OPTIONS.includes(user.school)
-                    ? user.school
-                    : TEZU_SCHOOL_OPTIONS[1],
-                department: user.department || '',
-            });
-        }
-    }, [user]);
 
     const handleVerifyOtp = async (e) => {
         e.preventDefault();
@@ -105,28 +239,6 @@ function DashboardContent() {
             );
         } finally {
             setResending(false);
-        }
-    };
-
-    const handleProfileSubmit = async (e) => {
-        e.preventDefault();
-        setProfileStatus('');
-        setProfileError('');
-        setSavingProfile(true);
-        try {
-            await updateProfile({
-                name: profileForm.name.trim(),
-                mobile: profileForm.mobile.trim(),
-                school: profileForm.school,
-                department: profileForm.department.trim(),
-            });
-            setProfileStatus('Profile updated successfully.');
-        } catch (err) {
-            setProfileError(
-                err.response?.data?.message || err.message || 'Failed to update profile'
-            );
-        } finally {
-            setSavingProfile(false);
         }
     };
 
@@ -292,125 +404,11 @@ function DashboardContent() {
                 </section>
 
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                        <h2 className="text-lg font-semibold text-slate-900">Edit Profile</h2>
-                        <p className="mt-1 text-sm text-slate-500">
-                            Update your contact number, school, and department details.
-                        </p>
-
-                        {profileStatus && (
-                            <p className="mt-4 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm text-emerald-800 ring-1 ring-emerald-200">
-                                {profileStatus}
-                            </p>
-                        )}
-                        {profileError && (
-                            <p
-                                role="alert"
-                                className="mt-4 rounded-lg bg-red-50 px-3.5 py-2.5 text-sm text-red-700 ring-1 ring-red-200"
-                            >
-                                {profileError}
-                            </p>
-                        )}
-
-                        <form onSubmit={handleProfileSubmit} className="mt-4 space-y-4">
-                            <div>
-                                <label
-                                    htmlFor="profile-name"
-                                    className="block text-sm font-medium text-slate-700"
-                                >
-                                    Full Name
-                                </label>
-                                <input
-                                    id="profile-name"
-                                    type="text"
-                                    required
-                                    value={profileForm.name}
-                                    onChange={(e) =>
-                                        setProfileForm((prev) => ({ ...prev, name: e.target.value }))
-                                    }
-                                    className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                                />
-                            </div>
-
-                            <div>
-                                <label
-                                    htmlFor="profile-mobile"
-                                    className="block text-sm font-medium text-slate-700"
-                                >
-                                    Mobile Number
-                                </label>
-                                <input
-                                    id="profile-mobile"
-                                    type="tel"
-                                    required
-                                    value={profileForm.mobile}
-                                    onChange={(e) =>
-                                        setProfileForm((prev) => ({
-                                            ...prev,
-                                            mobile: e.target.value,
-                                        }))
-                                    }
-                                    className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                                />
-                            </div>
-
-                            <div>
-                                <label
-                                    htmlFor="profile-school"
-                                    className="block text-sm font-medium text-slate-700"
-                                >
-                                    School
-                                </label>
-                                <select
-                                    id="profile-school"
-                                    value={profileForm.school}
-                                    onChange={(e) =>
-                                        setProfileForm((prev) => ({
-                                            ...prev,
-                                            school: e.target.value,
-                                        }))
-                                    }
-                                    className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                                >
-                                    {TEZU_SCHOOL_OPTIONS.map((schoolName) => (
-                                        <option key={schoolName} value={schoolName}>
-                                            {schoolName}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            <div>
-                                <label
-                                    htmlFor="profile-department"
-                                    className="block text-sm font-medium text-slate-700"
-                                >
-                                    Department
-                                </label>
-                                <input
-                                    id="profile-department"
-                                    type="text"
-                                    required
-                                    value={profileForm.department}
-                                    onChange={(e) =>
-                                        setProfileForm((prev) => ({
-                                            ...prev,
-                                            department: e.target.value,
-                                        }))
-                                    }
-                                    className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-                                />
-                            </div>
-
-                            <button
-                                type="submit"
-                                disabled={savingProfile}
-                                className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500 disabled:opacity-60"
-                            >
-                                {savingProfile ? 'Saving changes...' : 'Save Profile'}
-                            </button>
-                        </form>
-                    </section>
+                    <EditProfileSection
+                        key={user._id || user.id || user.email}
+                        user={user}
+                        updateProfile={updateProfile}
+                    />
 
                     <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
                         <h2 className="text-lg font-semibold text-slate-900">Change Password</h2>
